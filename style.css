@@ -1,0 +1,372 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@500;600;700&display=swap');
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #050a12;
+    font-family: 'Rajdhani', sans-serif;
+    color: #ffffff;
+}
+
+/* Canvas Engine Wrapper */
+#gameCanvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    background: transparent;
+}
+
+/* Glassmorphism Common Overlay Base */
+.ui-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: rgba(8, 14, 26, 0.75);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 100;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.hidden {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+.ui-overlay.hidden, .modal-overlay.hidden {
+    display: none !important;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* Menu Panels */
+.menu-card {
+    background: rgba(16, 26, 44, 0.85);
+    border: 1.5px solid rgba(0, 240, 255, 0.4);
+    box-shadow: 0 0 30px rgba(0, 240, 255, 0.2), inset 0 0 20px rgba(0, 240, 255, 0.05);
+    border-radius: 16px;
+    padding: 40px 50px;
+    width: 480px;
+    max-width: 90vw;
+    text-align: center;
+    animation: menuFadeIn 0.4s ease-out;
+}
+
+@keyframes menuFadeIn {
+    from { transform: scale(0.9) translateY(20px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+/* Titles & Headers */
+.game-title {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 2.8rem;
+    letter-spacing: 3px;
+    background: linear-gradient(180deg, #ffffff 0%, #00f0ff 60%, #0077ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 20px rgba(0, 240, 255, 0.6);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+}
+
+.game-subtitle {
+    font-size: 1.1rem;
+    color: #88aacc;
+    margin-bottom: 32px;
+    letter-spacing: 2px;
+}
+
+/* Arcade Buttons */
+.btn-group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+}
+
+.btn-arcade {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+    padding: 14px 28px;
+    color: #ffffff;
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.15), rgba(0, 100, 255, 0.3));
+    border: 1px solid #00f0ff;
+    border-radius: 8px;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.2s ease;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+    text-transform: uppercase;
+}
+
+.btn-arcade:hover {
+    background: linear-gradient(135deg, #00f0ff, #0066ff);
+    box-shadow: 0 0 25px rgba(0, 240, 255, 0.8);
+    transform: translateY(-2px);
+    color: #000;
+}
+
+.btn-arcade:active {
+    transform: translateY(1px);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+}
+
+.btn-secondary {
+    border-color: #88aacc;
+    background: rgba(255, 255, 255, 0.05);
+    color: #ccddee;
+}
+.btn-secondary:hover {
+    background: #88aacc;
+    color: #000;
+    box-shadow: 0 0 20px rgba(136, 170, 204, 0.6);
+}
+
+/* HUD Overlay Elements */
+#hudLayer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    font-family: 'Orbitron', sans-serif;
+}
+
+.hud-block {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.hud-top-left {
+    align-items: flex-start;
+}
+
+.hud-top-center {
+    align-items: center;
+}
+
+.hud-top-right {
+    align-items: flex-end;
+}
+
+.hud-text {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 0 10px rgba(0, 240, 255, 0.8), 0 2px 4px rgba(0,0,0,0.8);
+    letter-spacing: 1px;
+}
+
+.hud-score {
+    font-size: 1.5rem;
+    color: #ffeb3b;
+    text-shadow: 0 0 12px rgba(255, 235, 59, 0.8);
+}
+
+.hud-lives {
+    font-size: 1.8rem;
+    color: #ff3366;
+    text-shadow: 0 0 12px rgba(255, 51, 102, 0.8);
+}
+
+.hud-combo {
+    font-size: 1.3rem;
+    color: #00f0ff;
+    text-shadow: 0 0 15px #00f0ff;
+    transition: opacity 0.2s ease;
+}
+
+/* Boss Health Bar Overlay */
+#bossHealthContainer {
+    display: none;
+    width: 360px;
+    height: 16px;
+    background: rgba(0, 0, 0, 0.6);
+    border: 2px solid #ff0055;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 8px;
+    box-shadow: 0 0 15px rgba(255, 0, 85, 0.6);
+}
+
+#bossHealthFill {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #ff0055, #ffcc00);
+    transition: width 0.15s ease-out;
+}
+
+/* Modal Popup Dialogs */
+.modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(4, 8, 16, 0.85);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-card {
+    background: rgba(14, 22, 38, 0.95);
+    border: 1px solid #00f0ff;
+    border-radius: 14px;
+    padding: 30px;
+    width: 520px;
+    max-width: 90vw;
+    box-shadow: 0 0 35px rgba(0, 240, 255, 0.3);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(0, 240, 255, 0.3);
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+}
+
+.modal-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.5rem;
+    color: #00f0ff;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    color: #ff3366;
+    font-size: 1.8rem;
+    cursor: pointer;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-item {
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: #88aacc;
+    margin-bottom: 4px;
+}
+
+.stat-val {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.4rem;
+    color: #ffeb3b;
+}
+
+/* New Record Banner */
+.new-record-banner {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: #ffeb3b;
+    text-shadow: 0 0 20px #ffeb3b;
+    margin-bottom: 16px;
+    animation: recordPulse 0.8s infinite alternate;
+}
+
+@keyframes recordPulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.08); text-shadow: 0 0 30px #ffeb3b, 0 0 40px #ff9900; }
+}
+
+/* Touch Control Overlay for Mobile/Tablet */
+#touchOverlay {
+    position: absolute;
+    bottom: 20px;
+    left: 0;
+    width: 100%;
+    display: none;
+    justify-content: space-between;
+    padding: 0 30px;
+    pointer-events: none;
+    z-index: 50;
+}
+
+.dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 50px);
+    grid-template-rows: repeat(3, 50px);
+    gap: 5px;
+    pointer-events: auto;
+}
+
+.touch-btn {
+    background: rgba(0, 240, 255, 0.2);
+    border: 1px solid #00f0ff;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 1.2rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.btn-fire-touch {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: rgba(255, 50, 50, 0.3);
+    border: 2px solid #ff3366;
+    font-size: 1.4rem;
+    font-weight: 700;
+    pointer-events: auto;
+    align-self: flex-end;
+}
+
+@keyframes pulse {
+    0% { opacity: 0.6; }
+    50% { opacity: 1; text-shadow: 0 0 10px rgba(255, 204, 0, 0.6); }
+    100% { opacity: 0.6; }
+}
+
+#txtPilotNickname:focus, #txtJoinRoomCode:focus {
+    box-shadow: 0 0 15px rgba(255, 0, 119, 0.5);
+    background: rgba(25, 12, 38, 0.98) !important;
+}
+

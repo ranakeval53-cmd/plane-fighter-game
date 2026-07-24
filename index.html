@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SKY STRIKE 2D - Modern Fighter Jet Arcade</title>
+    <meta name="description" content="High-octane 2D Fighter Aircraft Arcade Shooter with Web Audio API synthesis, dynamic parallax sky, and scaling difficulty.">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- HTML5 Canvas Engine -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Neon Arcade HUD Layer -->
+    <div id="hudLayer">
+        <!-- Top Left -->
+        <div class="hud-block hud-top-left">
+            <div id="hudTimer" class="hud-text">Time 00:00</div>
+            <div id="hudFps" class="hud-text" style="font-size: 0.85rem; color: #00f0ff;">FPS: 60</div>
+        </div>
+
+        <!-- Top Center -->
+        <div class="hud-block hud-top-center">
+            <div id="hudLives" class="hud-lives">❤ ❤ ❤</div>
+            <div id="bossHealthContainer">
+                <div id="bossHealthFill"></div>
+            </div>
+            <div id="hudCombo" class="hud-combo" style="opacity: 0;">COMBO x2!</div>
+        </div>
+
+        <!-- Top Right -->
+        <div class="hud-block hud-top-right">
+            <div id="hudScore" class="hud-text hud-score">Score : 0</div>
+            <div id="hudBestScore" class="hud-text" style="font-size: 0.95rem; color: #88aacc;">BEST : 0</div>
+            <div id="hudCoins" class="hud-text" style="font-size: 0.9rem; color: #ffcc00;">🪙 0</div>
+        </div>
+    </div>
+
+    <!-- Main Menu Overlay -->
+    <div id="mainMenuOverlay" class="ui-overlay">
+        <div class="menu-card">
+            <h1 class="game-title">SKY STRIKE</h1>
+            <p class="game-subtitle">MODERN FIGHTER JET ARCADE</p>
+
+            <div class="btn-group">
+                <button id="btnStart" class="btn-arcade">START GAME</button>
+                <button id="btnMultiplayer" class="btn-arcade" style="background: linear-gradient(135deg, rgba(255, 0, 102, 0.15), rgba(255, 0, 204, 0.3)); border-color: #ff0077; box-shadow: 0 0 10px rgba(255, 0, 119, 0.2);">MULTIPLAYER CO-OP</button>
+                <button id="btnStats" class="btn-arcade btn-secondary">BEST SCORES & STATS</button>
+                <button id="btnInstructions" class="btn-arcade btn-secondary">INSTRUCTIONS</button>
+                <button id="btnSettings" class="btn-arcade btn-secondary">SETTINGS</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Multiplayer Overlay -->
+    <div id="multiplayerOverlay" class="ui-overlay hidden">
+        <div class="menu-card" style="border-color: rgba(255, 0, 119, 0.4); box-shadow: 0 0 30px rgba(255, 0, 119, 0.2), inset 0 0 20px rgba(255, 0, 119, 0.05);">
+            <h1 class="game-title" style="font-size: 2.2rem; background: linear-gradient(180deg, #ffffff 0%, #ff0077 60%, #9900ff 100%); text-shadow: 0 0 20px rgba(255, 0, 119, 0.6);">MULTIPLAYER</h1>
+            <p class="game-subtitle" style="color: #ff88bb;">COOPERATIVE STRIKE FORCE</p>
+
+            <div id="mpSetupSection">
+                <div style="display: flex; flex-direction: column; gap: 12px; text-align: left; margin-bottom: 24px;">
+                    <label style="color: #ff88bb; font-weight: 600; letter-spacing: 1px;">PILOT NICKNAME</label>
+                    <input type="text" id="txtPilotNickname" maxlength="12" placeholder="PILOT_ONE" style="background: rgba(14, 22, 38, 0.95); color: #ff0077; border: 1.5px solid #ff0077; border-radius: 6px; padding: 10px 14px; font-family: 'Orbitron', sans-serif; font-size: 1.1rem; outline: none; text-shadow: 0 0 10px rgba(255, 0, 119, 0.3);">
+                </div>
+
+                <div class="btn-group">
+                    <button id="btnHostLobby" class="btn-arcade" style="background: linear-gradient(135deg, rgba(255, 0, 119, 0.15), rgba(153, 0, 255, 0.3)); border-color: #ff0077; box-shadow: 0 0 10px rgba(255, 0, 119, 0.2);">HOST CO-OP MISSION</button>
+                    <button id="btnJoinLobby" class="btn-arcade btn-secondary" style="border-color: #ff88bb;">JOIN CO-OP MISSION</button>
+                    <button id="btnMpBack" class="btn-arcade btn-secondary">BACK TO MENU</button>
+                </div>
+            </div>
+
+            <!-- Host Lobby Waiting Area -->
+            <div id="mpHostLobbySection" class="hidden">
+                <p style="color: #ccddee; font-size: 1.1rem; margin-bottom: 12px;">Waiting for wingman to connect...</p>
+                
+                <div style="background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 0, 119, 0.2); border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+                    <div style="font-size: 0.9rem; color: #ff88bb; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">ROOM CODE</div>
+                    <div id="lblHostRoomCode" style="font-family: 'Orbitron', sans-serif; font-size: 2.2rem; font-weight: 900; color: #ffcc00; letter-spacing: 4px; text-shadow: 0 0 15px rgba(255, 204, 0, 0.4);">-----</div>
+                    <button id="btnCopyCode" class="btn-arcade btn-secondary" style="padding: 6px 12px; font-size: 0.85rem; margin-top: 8px; border-radius: 4px; border-color: #ffcc00; color: #ffcc00; background: rgba(255, 204, 0, 0.05);">COPY CODE</button>
+                </div>
+
+                <div style="text-align: left; margin-bottom: 24px;">
+                    <h3 style="color: #ff88bb; font-size: 1rem; border-bottom: 1px solid rgba(255, 0, 119, 0.2); padding-bottom: 6px; margin-bottom: 8px;">PILOTS IN FORCE</h3>
+                    <ul id="lstHostPlayers" style="list-style: none; display: flex; flex-direction: column; gap: 8px;">
+                        <li style="color: #ff0077;">🟢 <span id="lblHostPlayer1Name">Host</span> (YOU)</li>
+                        <li id="lblHostPlayer2Name" style="color: #88aacc;">🔴 Waiting for wingman...</li>
+                    </ul>
+                </div>
+
+                <div class="btn-group">
+                    <button id="btnStartMpGame" class="btn-arcade hidden" style="background: linear-gradient(135deg, #ff0077, #9900ff); box-shadow: 0 0 25px rgba(255, 0, 119, 0.8); border-color: #ffffff;">LAUNCH CO-OP MISSION</button>
+                    <button id="btnCancelHost" class="btn-arcade btn-secondary">CANCEL LOBBY</button>
+                </div>
+            </div>
+
+            <!-- Join Lobby Area -->
+            <div id="mpJoinLobbySection" class="hidden">
+                <div style="display: flex; flex-direction: column; gap: 12px; text-align: left; margin-bottom: 24px;">
+                    <label style="color: #ff88bb; font-weight: 600; letter-spacing: 1px;">ENTER ROOM CODE</label>
+                    <input type="text" id="txtJoinRoomCode" maxlength="5" placeholder="ABCDE" style="background: rgba(14, 22, 38, 0.95); color: #ffcc00; border: 1.5px solid #ffcc00; border-radius: 6px; padding: 10px 14px; font-family: 'Orbitron', sans-serif; font-size: 1.5rem; text-align: center; text-transform: uppercase; font-weight: 800; letter-spacing: 4px; outline: none; text-shadow: 0 0 10px rgba(255, 204, 0, 0.3);">
+                </div>
+
+                <div id="mpJoinStatus" style="color: #ff88bb; margin-bottom: 20px; font-size: 1rem;"></div>
+
+                <div class="btn-group">
+                    <button id="btnConnectToHost" class="btn-arcade" style="background: linear-gradient(135deg, rgba(255, 204, 0, 0.15), rgba(255, 0, 102, 0.3)); border-color: #ffcc00; box-shadow: 0 0 10px rgba(255, 204, 0, 0.2);">CONNECT TO HOST</button>
+                    <button id="btnCancelJoin" class="btn-arcade btn-secondary">BACK</button>
+                </div>
+            </div>
+            
+            <!-- Client Waiting Area (Connected, waiting for launch) -->
+            <div id="mpClientWaitingSection" class="hidden">
+                <p style="color: #ccddee; font-size: 1.1rem; margin-bottom: 12px;">CONNECTED TO WINGMAN!</p>
+                <p id="lblClientStatus" style="color: #ffcc00; font-size: 0.95rem; margin-bottom: 24px;">Waiting for Pilot Leader to launch mission...</p>
+                
+                <div style="text-align: left; margin-bottom: 24px;">
+                    <h3 style="color: #ff88bb; font-size: 1rem; border-bottom: 1px solid rgba(255, 0, 119, 0.2); padding-bottom: 6px; margin-bottom: 8px;">PILOTS IN FORCE</h3>
+                    <ul id="lstClientPlayers" style="list-style: none; display: flex; flex-direction: column; gap: 8px;">
+                        <li style="color: #88aacc;">🟢 Host: <span id="lblClientHostName">HostName</span></li>
+                        <li style="color: #ff0077;">🟢 You: <span id="lblClientPlayerName">MyName</span></li>
+                    </ul>
+                </div>
+
+                <div class="btn-group">
+                    <button id="btnDisconnectClient" class="btn-arcade btn-secondary">LEAVE LOBBY</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pause Menu Overlay -->
+    <div id="pauseMenuOverlay" class="ui-overlay hidden">
+        <div class="menu-card">
+            <h1 class="game-title" style="font-size: 2.2rem;">GAME PAUSED</h1>
+            <p class="game-subtitle">MISSION ON HOLD</p>
+
+            <div class="btn-group">
+                <button id="btnResume" class="btn-arcade">RESUME</button>
+                <button id="btnPauseRestart" class="btn-arcade btn-secondary">RESTART</button>
+                <button id="btnMuteToggle" class="btn-arcade btn-secondary">MUTE AUDIO</button>
+                <button id="btnPauseMenu" class="btn-arcade btn-secondary">MAIN MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over Screen Overlay -->
+    <div id="gameOverOverlay" class="ui-overlay hidden">
+        <div class="menu-card">
+            <h1 class="game-title" style="color: #ff3366; text-shadow: 0 0 20px #ff3366;">GAME OVER</h1>
+            
+            <div id="newRecordBanner" class="new-record-banner hidden">🏆 NEW RECORD! 🏆</div>
+
+            <div class="stats-grid" style="margin-top: 16px;">
+                <div class="stat-item">
+                    <div class="stat-label">SCORE</div>
+                    <div id="finalScore" class="stat-val">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">BEST SCORE</div>
+                    <div id="finalBestScore" class="stat-val">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">TIME SURVIVED</div>
+                    <div id="finalTime" class="stat-val">00:00</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">COINS COLLECTED</div>
+                    <div id="finalCoins" class="stat-val">0</div>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button id="btnRestart" class="btn-arcade">PLAY AGAIN</button>
+                <button id="btnGameOverMenu" class="btn-arcade btn-secondary">MAIN MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instructions Modal -->
+    <div id="instructionsModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 class="modal-title">PILOT BRIEFING</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div style="color: #ccddee; line-height: 1.6; text-align: left;">
+                <p><strong>Controls:</strong></p>
+                <ul style="margin-left: 20px; margin-bottom: 16px;">
+                    <li><strong>WASD / Arrow Keys</strong> → Move Fighter Plane</li>
+                    <li><strong>Space Bar</strong> → Shoot Continuous Lasers</li>
+                    <li><strong>ESC</strong> → Pause Mission</li>
+                </ul>
+
+                <p><strong>Power-ups:</strong></p>
+                <ul style="margin-left: 20px; margin-bottom: 16px;">
+                    <li>⚡ <strong>Rapid Fire:</strong> Boosts laser firing speed</li>
+                    <li>🛡 <strong>Forcefield Shield:</strong> Absorbs 1 hit</li>
+                    <li>💥 <strong>Double Lasers:</strong> Fires dual parallel cannons</li>
+                    <li>❤ <strong>Repair Kit:</strong> Restores 1 life heart</li>
+                </ul>
+
+                <p><strong>Mission Objective:</strong> Destroy enemy aircraft, defeat Bosses every 100 points, survive as long as possible!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Modal -->
+    <div id="statsModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 class="modal-title">FLIGHT RECORD & STATS</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label">HIGHEST SCORE EVER</div>
+                    <div id="statBestScore" class="stat-val">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">TOTAL KILLS</div>
+                    <div id="statTotalKills" class="stat-val">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">TOTAL TIME SURVIVED</div>
+                    <div id="statTotalTime" class="stat-val">00:00</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">COINS COLLECTED</div>
+                    <div id="statTotalCoins" class="stat-val">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">MISSIONS PLAYED</div>
+                    <div id="statGamesPlayed" class="stat-val">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">BOSSES DEFEATED</div>
+                    <div id="statBossesDefeated" class="stat-val">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 class="modal-title">SETTINGS</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 16px; text-align: left; color: #ccddee;">
+                <div>
+                    <label>SFX Volume</label>
+                    <input type="range" id="sliderSfx" min="0" max="1" step="0.05" value="0.8" style="width: 100%; margin-top: 4px;">
+                </div>
+                <div>
+                    <label>BGM Music Volume</label>
+                    <input type="range" id="sliderBgm" min="0" max="1" step="0.05" value="0.5" style="width: 100%; margin-top: 4px;">
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <label>Show FPS Counter</label>
+                    <input type="checkbox" id="chkShowFps" checked>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <label>Control Mode</label>
+                    <select id="selectControlMode" style="background: rgba(14, 22, 38, 0.95); color: #ccddee; border: 1px solid #00f0ff; border-radius: 4px; padding: 4px 8px; font-family: 'Rajdhani', sans-serif; font-size: 1rem; outline: none; cursor: pointer;">
+                        <option value="keyboard">Keyboard (WASD/Arrows)</option>
+                        <option value="mouse">Mouse (Move & Click)</option>
+                    </select>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <label>Enable Touch Controls Overlay</label>
+                    <input type="checkbox" id="chkTouchControls">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Touch Control Overlay for Mobile -->
+    <div id="touchOverlay">
+        <div class="dpad">
+            <div></div>
+            <div id="btnTouchUp" class="touch-btn">▲</div>
+            <div></div>
+            <div id="btnTouchLeft" class="touch-btn">◀</div>
+            <div></div>
+            <div id="btnTouchRight" class="touch-btn">▶</div>
+            <div></div>
+            <div id="btnTouchDown" class="touch-btn">▼</div>
+            <div></div>
+        </div>
+        <div id="btnTouchFire" class="touch-btn btn-fire-touch">FIRE</div>
+    </div>
+
+    <!-- Game Scripts In Order -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+    <script src="storage.js"></script>
+    <script src="audio.js"></script>
+    <script src="effects.js"></script>
+    <script src="bullet.js"></script>
+    <script src="player.js"></script>
+    <script src="enemy.js"></script>
+    <script src="powerup.js"></script>
+    <script src="collision.js"></script>
+    <script src="multiplayer.js"></script>
+    <script src="ui.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
